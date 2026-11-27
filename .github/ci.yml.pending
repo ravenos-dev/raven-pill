@@ -1,0 +1,47 @@
+# Pending: the gh token lacks the `workflow` scope. Move to .github/workflows/ci.yml once it has it.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # Library: compile, unit tests (maths + Robolectric render test), lint.
+      - name: Build library
+        run: ./gradlew :pill:build
+
+      # Sample as a consumer, both ways: includeBuild() of the repo and include() of the module directory.
+      - name: Build sample (includeBuild)
+        run: ./gradlew -p sample build
+
+      - name: Build sample (include)
+        run: ./gradlew -p sample -Ppill.include=true assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raven-pill-sample-debug
+          path: sample/app/build/outputs/apk/debug/app-debug.apk
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports
+          path: |
+            pill/build/reports/
+            sample/app/build/reports/
