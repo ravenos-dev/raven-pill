@@ -40,6 +40,9 @@ PillChip(onClick = {}, label = { Text("Tailnet") }, leadingIcon = { Icon(icon, n
 
 // Single-line Material 3 text field as a pill (BasicTextField + TextFieldDefaults.DecorationBox).
 PillTextField(value, onValueChange, placeholder = { Text("Ask Raven") }, trailingIcon = { SendButton() })
+// Password or error pills: visualTransformation and isError work as on Material's TextField. Set the size with
+// `height`, not Modifier.height: the radius, optical padding and icon positions are computed from it.
+PillTextField(pin, onPin, visualTransformation = PasswordVisualTransformation(), isError = wrong, height = 48.dp)
 
 // The layout itself, for any pill-shaped container.
 Surface(shape = CircleShape) {
@@ -93,7 +96,8 @@ of itself in one composite build.
 Tests: `PillMathTest` checks the formulas (radius * (1 - π/4), icon-only circle, start/end/both). `PillRenderTest`
 renders the components under Robolectric (native graphics, xxhdpi) and measures them: icons concentric with the round
 end (equal space above, below and at the edge) and text insets equal to the formula, for `PillContent`, the buttons,
-the chip and the text field, also right-to-left.
+the chip and the text field, also right-to-left, a zero-width child (an empty icon slot) changing nothing, and the
+text field's password transformation. Both unit-test variants run them (`ui-test-manifest` is a `testImplementation`).
 
 The sample app shows each case twice, plain padding against optical padding, with the round-end circles drawn as
 guides, plus the Material components next to their wrappers.
