@@ -19,6 +19,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.Dp
@@ -239,6 +243,39 @@ class PillRenderTest {
             )
         }
         assertConcentric("icon", start = true)
+    }
+
+    @Test
+    fun zeroWidthChild_takesNoGapAndIsNoEnd() {
+        // A conditionally empty icon slot at the start must leave the pill exactly as text-only.
+        show {
+            Pill(32.dp) {
+                Box(Modifier.pillIcon())
+                Text("Label", Modifier.testTag("text"))
+                Box(Modifier)
+            }
+        }
+        assertTextEnds(32.dp, 16.dp, start = true, end = true)
+    }
+
+    @Test
+    fun pillTextField_passesVisualTransformationAndError() {
+        show {
+            PillTextField(
+                value = "hunter2",
+                onValueChange = {},
+                modifier = Modifier.size(320.dp, 56.dp).testTag("pill"),
+                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                isError = true,
+            )
+        }
+        rule.onNodeWithTagUnmerged("pill")
+            .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Password))
+        rule.onNodeWithTagUnmerged("pill").assert(
+            SemanticsMatcher("text is masked") { node ->
+                node.config.getOrNull(SemanticsProperties.EditableText)?.text?.contains("hunter2") == false
+            }
+        )
     }
 
     private companion object {

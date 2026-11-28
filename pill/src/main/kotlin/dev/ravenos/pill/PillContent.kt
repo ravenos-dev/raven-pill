@@ -83,10 +83,13 @@ fun PillContent(
             val size = placeables[index]?.width?.toFloat() ?: 0f
             return PillMath.inset(end, pillHeight.toFloat(), paddingPx, size).roundToInt()
         }
-        val count = measurables.size
-        val start = if (count == 0) 0 else insetOf(0)
-        val end = if (count == 0) 0 else insetOf(count - 1)
-        val gaps = gap.roundToPx() * (count - 1).coerceAtLeast(0)
+        // A fixed part that measured zero wide (a conditionally empty icon slot) takes no gap and is no end: the
+        // pill must look the same as without it. Fill parts always count, their width is decided below.
+        val shown = measurables.indices.filter { parts[it].fill || (placeables[it]?.width ?: 0) > 0 }
+        val start = shown.firstOrNull()?.let(::insetOf) ?: 0
+        val end = shown.lastOrNull()?.let(::insetOf) ?: 0
+        val gapPx = gap.roundToPx()
+        val gaps = gapPx * (shown.size - 1).coerceAtLeast(0)
         val fixed = placeables.sumOf { it?.width ?: 0 }
 
         val fillCount = parts.count { it.fill }
@@ -101,16 +104,16 @@ fun PillContent(
             pillHeight = max(pillHeight, placeables.maxOf { it!!.height }).coerceAtMost(constraints.maxHeight)
         }
 
-        val iconOnly = count == 1 && parts[0].icon
+        val iconOnly = shown.size == 1 && parts[shown[0]].icon
         val contentWidth = start + placeables.sumOf { it!!.width } + gaps + end
         val minWidthPx = if (!iconOnly && minWidth.isSpecified) minWidth.roundToPx() else 0
         val width = maxOf(contentWidth, constraints.minWidth, minWidthPx).coerceAtMost(constraints.maxWidth)
 
         layout(width, pillHeight) {
             var x = start + (width - contentWidth) / 2
-            placeables.forEach { p ->
+            placeables.forEachIndexed { i, p ->
                 p!!.placeRelative(x, (pillHeight - p.height) / 2)
-                x += p.width + gap.roundToPx()
+                if (i in shown) x += p.width + gapPx
             }
         }
     }

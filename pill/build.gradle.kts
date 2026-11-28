@@ -48,6 +48,7 @@ dependencies {
     testImplementation("androidx.compose.material:material-icons-core")
     // Same version as the Raven OS apps (ui-test alone asks for an older one).
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
-    debugImplementation(composeBom)
-    debugImplementation("androidx.compose.ui:ui-test-manifest")
+    // ComponentActivity for createComposeRule(). testImplementation, not debugImplementation: it is merged into both
+    // unit-test variants' manifests (so :pill:build's testReleaseUnitTest runs too) and never into a consumer's app.
+    testImplementation("androidx.compose.ui:ui-test-manifest")
 }

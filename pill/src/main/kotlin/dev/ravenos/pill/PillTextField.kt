@@ -48,6 +48,10 @@ fun pillTextFieldColors(
  * `radius * (1 - π/4)` more room at an end without an icon, and the leading and trailing icons sit concentric with
  * the round ends. Built from Material's own BasicTextField + TextFieldDefaults.DecorationBox, as Material's TextField
  * is. Icon slots are at least 48 dp (the touch target); larger content, like a 48 dp button, keeps its size.
+ *
+ * [height] is the pill's real height: the radius, the optical padding and the icon positions are computed from it.
+ * Make the field taller or shorter with [height], not with `Modifier.height`, or the icons end up off-centre.
+ * [visualTransformation] (e.g. `PasswordVisualTransformation()`) and [isError] work as on Material's TextField.
  */
 @Composable
 fun PillTextField(
@@ -63,6 +67,8 @@ fun PillTextField(
     colors: TextFieldColors = pillTextFieldColors(),
     height: Dp = TextFieldDefaults.MinHeight,
     interactionSource: MutableInteractionSource? = null,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+    isError: Boolean = false,
 ) {
     val source = interactionSource ?: remember { MutableInteractionSource() }
     CompositionLocalProvider(LocalTextSelectionColors provides colors.textSelectionColors) {
@@ -71,14 +77,18 @@ fun PillTextField(
             onValueChange = onValueChange,
             modifier = modifier.defaultMinSize(minWidth = TextFieldDefaults.MinWidth, minHeight = height),
             enabled = enabled,
-            textStyle = pillTextStyle(colors, enabled, source),
+            textStyle = pillTextStyle(colors, enabled, isError, source),
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
             singleLine = true,
+            visualTransformation = visualTransformation,
             interactionSource = source,
-            cursorBrush = SolidColor(colors.cursorColor),
+            cursorBrush = SolidColor(if (isError) colors.errorCursorColor else colors.cursorColor),
             decorationBox = { inner ->
-                PillDecoration(value.text, inner, enabled, source, placeholder, leadingIcon, trailingIcon, colors, height)
+                PillDecoration(
+                    value.text, inner, enabled, isError, visualTransformation, source, placeholder, leadingIcon,
+                    trailingIcon, colors, height,
+                )
             },
         )
     }
@@ -99,6 +109,8 @@ fun PillTextField(
     colors: TextFieldColors = pillTextFieldColors(),
     height: Dp = TextFieldDefaults.MinHeight,
     interactionSource: MutableInteractionSource? = null,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+    isError: Boolean = false,
 ) {
     val source = interactionSource ?: remember { MutableInteractionSource() }
     CompositionLocalProvider(LocalTextSelectionColors provides colors.textSelectionColors) {
@@ -107,14 +119,18 @@ fun PillTextField(
             onValueChange = onValueChange,
             modifier = modifier.defaultMinSize(minWidth = TextFieldDefaults.MinWidth, minHeight = height),
             enabled = enabled,
-            textStyle = pillTextStyle(colors, enabled, source),
+            textStyle = pillTextStyle(colors, enabled, isError, source),
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
             singleLine = true,
+            visualTransformation = visualTransformation,
             interactionSource = source,
-            cursorBrush = SolidColor(colors.cursorColor),
+            cursorBrush = SolidColor(if (isError) colors.errorCursorColor else colors.cursorColor),
             decorationBox = { inner ->
-                PillDecoration(value, inner, enabled, source, placeholder, leadingIcon, trailingIcon, colors, height)
+                PillDecoration(
+                    value, inner, enabled, isError, visualTransformation, source, placeholder, leadingIcon,
+                    trailingIcon, colors, height,
+                )
             },
         )
     }
@@ -127,10 +143,16 @@ private val IconSlot = 48.dp
 private val TextLine = 24.dp
 
 @Composable
-private fun pillTextStyle(colors: TextFieldColors, enabled: Boolean, source: MutableInteractionSource): TextStyle {
+private fun pillTextStyle(
+    colors: TextFieldColors,
+    enabled: Boolean,
+    isError: Boolean,
+    source: MutableInteractionSource,
+): TextStyle {
     val focused by source.collectIsFocusedAsState()
     val color = when {
         !enabled -> colors.disabledTextColor
+        isError -> colors.errorTextColor
         focused -> colors.focusedTextColor
         else -> colors.unfocusedTextColor
     }
@@ -142,6 +164,8 @@ private fun PillDecoration(
     text: String,
     innerTextField: @Composable () -> Unit,
     enabled: Boolean,
+    isError: Boolean,
+    visualTransformation: VisualTransformation,
     source: MutableInteractionSource,
     placeholder: (@Composable () -> Unit)?,
     leadingIcon: (@Composable () -> Unit)?,
@@ -156,7 +180,8 @@ private fun PillDecoration(
         innerTextField = innerTextField,
         enabled = enabled,
         singleLine = true,
-        visualTransformation = VisualTransformation.None,
+        visualTransformation = visualTransformation,
+        isError = isError,
         interactionSource = source,
         placeholder = placeholder,
         leadingIcon = leadingIcon?.let { { IconSlot(height, PillSide.Start, it) } },
