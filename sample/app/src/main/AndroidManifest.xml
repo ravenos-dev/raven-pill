@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- The activity repeats the label and icon: EMUI's launcher can hide an app whose launchable activity lacks them. -->
+    <!-- The activity repeats the label and icon: some OEM launchers can hide an app whose launchable activity lacks them. -->
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
