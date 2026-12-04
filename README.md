@@ -104,6 +104,41 @@ guides, plus the Material components next to their wrappers.
 
 CI is in `.github/ci.yml.pending` until the token has the `workflow` scope.
 
+## Support
+
+| | |
+|---|---|
+| minSdk | 26 (sample app: 29) |
+| ABIs | none (pure Kotlin) |
+| Toolchain | JDK 17+, Android SDK (compileSdk 36) |
+| Maven artifact | none: consume as a git submodule (below) |
+| Status | pre-1.0, API may change |
+
+## Install (git submodule + includeBuild)
+
+There is no Maven publishing. Pin the library as a submodule:
+
+```bash
+git submodule add https://github.com/ravenos-dev/raven-pill libs/raven-pill
+git submodule update --init --recursive
+```
+
+```kotlin
+// settings.gradle.kts
+includeBuild("libs/raven-pill")
+
+// module build.gradle.kts
+dependencies { implementation("dev.ravenos.pill:pill") }
+```
+
+The app must use the same AGP and Kotlin versions as this build (Gradle refuses two AGP versions in one composite).
+Alternatively `include()` the module directory under your own plugins; its build script applies plugins without versions.
+
+
+## Contributing and security
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Licensed under Apache-2.0; see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
 ## License
 
 Apache-2.0
